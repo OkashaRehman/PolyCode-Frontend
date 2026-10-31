@@ -1,4 +1,18 @@
 import { apiFetch, networkErrorMessage } from "../../../lib/apiClient";
+import { addFlutterEntryPoint, hasMain } from "./flutterEntryPoint";
+
+const FLUTTER_PART_NOTE =
+  "This example is a building block, not a full app — it needs values passed in or is called from other code, so there is no screen to show on its own.\n\n" +
+  "To try it, use it inside the build() method of an app from an earlier example.";
+
+/**
+ * Flutter UI code to run in DartPad, with a main() added when the snippet
+ * only defines widgets. Returns { note } when nothing can be shown alone.
+ */
+export function prepareFlutterRun(source = "") {
+  const runnable = addFlutterEntryPoint(source);
+  return hasMain(runnable) ? { source: runnable } : { note: FLUTTER_PART_NOTE };
+}
 
 const FLUTTER_UI_NOTE =
   "This is a Flutter app — it draws a screen instead of printing text, so it cannot run here.\n\n" +
@@ -12,17 +26,13 @@ const PACKAGES_NOTE =
 const NO_MAIN_NOTE =
   "Compiled with no errors. This example only defines classes and functions (there is no main()), so there is nothing to print.";
 
-function usesFlutter(source = "") {
+export function usesFlutter(source = "") {
   return /import\s+['"]package:flutter\//.test(source);
 }
 
 /** Any pub.dev package import (dart:io, dart:convert, … are fine). */
 function usesPackages(source = "") {
   return /import\s+['"]package:/.test(source);
-}
-
-function hasMain(source = "") {
-  return /\bmain\s*\(/.test(source);
 }
 
 /**
