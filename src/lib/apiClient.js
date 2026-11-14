@@ -1,5 +1,6 @@
 import { getApiBase } from "../config/apiBase";
 import { getStoredToken } from "./authSession";
+import { toErrorMessage } from "./errorMessage";
 
 export class ApiError extends Error {
   constructor(message, { status, data } = {}) {
@@ -23,7 +24,7 @@ export async function readApiResponse(res, fallbackMessage) {
   }
 
   if (!res.ok) {
-    throw new ApiError(data.error || data.message || fallbackMessage, {
+    throw new ApiError(toErrorMessage(data.error || data.message, fallbackMessage), {
       status: res.status,
       data,
     });

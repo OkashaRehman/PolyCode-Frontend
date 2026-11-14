@@ -1,4 +1,5 @@
 import { getApiBase } from "../../../config/apiBase";
+import { toErrorMessage } from "../../../lib/errorMessage";
 
 async function readResponse(res, fallbackMessage) {
   const text = await res.text();
@@ -11,7 +12,7 @@ async function readResponse(res, fallbackMessage) {
     }
   }
   if (!res.ok) {
-    throw new Error(data.error || data.message || fallbackMessage);
+    throw new Error(toErrorMessage(data.error || data.message, fallbackMessage));
   }
   return data;
 }

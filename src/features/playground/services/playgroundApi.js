@@ -1,4 +1,5 @@
 import { getApiBase } from "../../../config/apiBase";
+import { toErrorMessage } from "../../../lib/errorMessage";
 
 function authHeaders(token) {
   return {
@@ -11,7 +12,7 @@ function parseErrorBody(text, status) {
   if (!text) return `Request failed (${status})`;
   try {
     const data = JSON.parse(text);
-    return data.error || data.message || `Request failed (${status})`;
+    return toErrorMessage(data.error || data.message, `Request failed (${status})`);
   } catch {
     const preMatch = text.match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);
     if (preMatch) return preMatch[1].trim();

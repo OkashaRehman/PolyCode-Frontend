@@ -55,6 +55,7 @@ import {
   setConversationActivity,
 } from "../utils/readState";
 import { getQuantumChatAppUrl } from "../config";
+import { toErrorMessage } from "../../../lib/errorMessage";
 import "../quantumchat-dock.css";
 
 function getInitials(name) {
@@ -116,7 +117,11 @@ function friendlyError(err, fallback) {
       ? "You're offline."
       : "Can't reach QuantumChat right now.";
   }
-  return err?.response?.data?.error || err?.message || fallback;
+  const status = err?.response?.status;
+  if (status === 402 || status === 503) {
+    return "QuantumChat is temporarily unavailable.";
+  }
+  return toErrorMessage(err?.response?.data?.error || err?.message, fallback);
 }
 
 function AuthPanel({ mode, onSwitchMode }) {
@@ -183,7 +188,9 @@ function AuthPanel({ mode, onSwitchMode }) {
       setError(
         isNetwork
           ? "Cannot reach QuantumChat (network/CORS). Try again in a moment."
-          : err.response?.data?.error || err.message || "Request failed.",
+          : err.response?.status === 402
+            ? "QuantumChat is temporarily unavailable."
+            : toErrorMessage(err.response?.data?.error || err.message, "Request failed."),
       );
     } finally {
       setLoading(false);
@@ -361,7 +368,7 @@ function KeyGatePanel() {
       });
       downloadKeyFile(content);
     } catch (err) {
-      setError(err.response?.data?.error || err.message || "Could not regenerate keys.");
+      setError(toErrorMessage(err.response?.data?.error || err.message, "Could not regenerate keys."));
     } finally {
       setBusy(false);
     }

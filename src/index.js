@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import ErrorBoundary from "./shared/components/ErrorBoundary";
 import { QuantumChatAuthProvider } from "./features/quantumchat/context/QuantumChatAuthContext";
 import "./index.css";
 
@@ -65,8 +66,10 @@ window.addEventListener("unhandledrejection", (event) => {
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
-    <QuantumChatAuthProvider>
-      <App />
-    </QuantumChatAuthProvider>
+    <ErrorBoundary name="root">
+      <QuantumChatAuthProvider>
+        <App />
+      </QuantumChatAuthProvider>
+    </ErrorBoundary>
   </React.StrictMode>,
 );

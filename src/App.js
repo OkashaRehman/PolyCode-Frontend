@@ -19,6 +19,7 @@ import { LearnNavProvider } from "./features/learn/shared/LearnNavContext";
 import GlobalAssistant from "./features/assistant/components/GlobalAssistant";
 import { AssistantProvider } from "./features/assistant/context/AssistantContext";
 import QuantumChatDock from "./features/quantumchat/components/QuantumChatDock";
+import ErrorBoundary from "./shared/components/ErrorBoundary";
 import "./App.css";
 import "./styles/theme-light.css";
 import "./styles/theme-palettes.css";
@@ -3265,8 +3266,12 @@ function App() {
             <SelectionPins />
             <ScrollToTop />
             <AppRoutes />
-            <GlobalAssistant />
-            <QuantumChatDock />
+            <ErrorBoundary silent name="assistant">
+              <GlobalAssistant />
+            </ErrorBoundary>
+            <ErrorBoundary silent name="quantumchat">
+              <QuantumChatDock />
+            </ErrorBoundary>
           </AssistantProvider>
         </Router>
       </PlaygroundProvider>
