@@ -33,6 +33,14 @@ import { formatPhpOutput, getPhpRuntimeError, runPhpCode } from "./runPhp";
 import { formatGoOutput, getGoRuntimeError, runGoCode } from "./runGo";
 import { formatSqlOutput, getSqlRuntimeError, runSqlCode } from "./runSql";
 import {
+  formatDartOutput,
+  getDartRuntimeError,
+  prepareFlutterRun,
+  runDartCode,
+  usesFlutter,
+} from "./runDart";
+import DartPadPreview from "./DartPadPreview";
+import {
   runHTML,
   runCSS,
   runSCSS,
@@ -56,6 +64,7 @@ function normalizeLang(lang = "python") {
   if (value === "go") return "go";
   if (value === "rust" || value === "rs") return "rust";
   if (value === "sql") return "sql";
+  if (value === "dart" || value === "flutter") return "dart";
   return value;
 }
 
@@ -75,6 +84,7 @@ function monacoLanguage(lang) {
   if (lang === "go") return "go";
   if (lang === "rust") return "rust";
   if (lang === "sql") return "sql";
+  if (lang === "dart") return "dart";
   return "python";
 }
 
@@ -147,6 +157,9 @@ ${source
   if (lang === "sql") {
     return runSqlCode(source);
   }
+  if (lang === "dart") {
+    return runDartCode(source);
+  }
   if (lang === "powershell") {
     return runPowerShellCode(source, block.authToken);
   }
@@ -172,6 +185,7 @@ function formatTheoryOutput(result, lang) {
   if (lang === "go") return formatGoOutput(result);
   if (lang === "rust") return formatRustOutput(result);
   if (lang === "sql") return formatSqlOutput(result);
+  if (lang === "dart") return formatDartOutput(result);
   return formatPythonOutput(result);
 }
 
@@ -189,6 +203,7 @@ function getTheoryRuntimeError(result, lang) {
   if (lang === "go") return getGoRuntimeError(result);
   if (lang === "rust") return getRustRuntimeError(result);
   if (lang === "sql") return getSqlRuntimeError(result);
+  if (lang === "dart") return getDartRuntimeError(result);
   return getPythonRuntimeError(result);
 }
 
@@ -198,7 +213,7 @@ export default function RunnableCodeBlock({
   language = "python",
 }) {
   const { loading: authLoading, isAuthenticated, token } = useAuth();
-  const { monacoTheme, beforeMount } = useSiteMonacoTheme();
+  const { light, monacoTheme, beforeMount } = useSiteMonacoTheme();
   const isRunnable = block.runnable !== false;
   const canRun = isRunnable && isAuthenticated && !authLoading;
 
@@ -212,6 +227,7 @@ export default function RunnableCodeBlock({
   const [running, setRunning] = useState(false);
   const [output, setOutput] = useState(null);
   const [previewHTML, setPreviewHTML] = useState(null);
+  const [dartPadCode, setDartPadCode] = useState(null);
   const [previewTheme, setPreviewTheme] = useState("light");
   const [isEditing, setIsEditing] = useState(false);
   const [code, setCode] = useState(block.content);
@@ -220,6 +236,7 @@ export default function RunnableCodeBlock({
     setCode(block.content);
     setOutput(null);
     setPreviewHTML(null);
+    setDartPadCode(null);
     setIsEditing(false);
   }, [block.content]);
 
@@ -233,17 +250,34 @@ export default function RunnableCodeBlock({
   function clearOutput() {
     setOutput(null);
     setPreviewHTML(null);
+    setDartPadCode(null);
   }
 
   function resetCode() {
     setCode(block.content);
     setOutput(null);
     setPreviewHTML(null);
+    setDartPadCode(null);
   }
 
   async function handleRun() {
     if (!canRun || running) return;
 
+    // Flutter UI draws a screen rather than printing — run it in DartPad.
+    if (lang === "dart" && usesFlutter(code)) {
+      const flutterRun = prepareFlutterRun(code);
+      setPreviewHTML(null);
+      if (flutterRun.note) {
+        setDartPadCode(null);
+        setOutput({ status: "pass", stdout: flutterRun.note });
+        return;
+      }
+      setOutput(null);
+      setDartPadCode({ source: flutterRun.source, runId: Date.now() });
+      return;
+    }
+
+    setDartPadCode(null);
     setRunning(true);
     setOutput({ status: "running", stdout: "Running…" });
     setPreviewHTML(null);
@@ -391,17 +425,17 @@ export default function RunnableCodeBlock({
         <div
           className={`oops-theory-output oops-output-panel ${
             output?.status ? `oops-output-${output.status}` : ""
-          } ${previewHTML ? "oops-output-preview" : ""}`}
+          } ${previewHTML || dartPadCode ? "oops-output-preview" : ""}`}
         >
           <div className="oops-output-head">
-            <span>{previewHTML ? "Preview" : "Output"}</span>
+            <span>{previewHTML || dartPadCode ? "Preview" : "Output"}</span>
             <div className="oops-output-head-actions">
               <small>
-                {output || previewHTML
+                {output || previewHTML || dartPadCode
                   ? "after last run"
                   : "run the example to see output"}
               </small>
-              {(output || previewHTML) && (
+              {(output || previewHTML || dartPadCode) && (
                 <button
                   type="button"
                   className="oops-clear-output-btn"
@@ -412,7 +446,13 @@ export default function RunnableCodeBlock({
               )}
             </div>
           </div>
-          {previewHTML ? (
+          {dartPadCode ? (
+            <DartPadPreview
+              code={dartPadCode.source}
+              runId={dartPadCode.runId}
+              light={light}
+            />
+          ) : previewHTML ? (
             <div className="oops-preview-frame">
               <div
                 style={{

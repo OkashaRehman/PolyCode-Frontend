@@ -1,4 +1,5 @@
 import { getApiBase } from "../../../config/apiBase";
+import { toErrorMessage } from "../../../lib/errorMessage";
 import {
   executeCode as executeBrowserCode,
   codeNeedsStdin,
@@ -15,7 +16,7 @@ async function executeViaBackend(code, language, stdin = "") {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || data.stderr || `Server execution failed (${res.status})`);
+    throw new Error(toErrorMessage(data.error || data.stderr, `Server execution failed (${res.status})`));
   }
   return data;
 }

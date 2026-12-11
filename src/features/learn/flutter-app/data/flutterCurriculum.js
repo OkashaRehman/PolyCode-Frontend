@@ -2669,7 +2669,7 @@ export const FLUTTER_APP_CHAPTERS = [
             type: "code",
             lang: "dart",
             label: "Fixing an overflowing Row",
-            content: "import 'package:flutter/material.dart';\n\nclass ProductRow extends StatelessWidget {\n  const ProductRow({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    return Row(\n      children: [\n        Expanded(\n          child: Text(\n            \"Wireless Noise Cancelling Over-Ear Headphones\",\n            overflow: TextOverflow.ellipsis,\n          ),\n        ),\n        const Text(\"$199\"),\n      ],\n    );\n  }\n}",
+            content: "import 'package:flutter/material.dart';\n\nclass ProductRow extends StatelessWidget {\n  const ProductRow({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    return Row(\n      children: [\n        Expanded(\n          child: Text(\n            \"Wireless Noise Cancelling Over-Ear Headphones\",\n            overflow: TextOverflow.ellipsis,\n          ),\n        ),\n        const Text(\"\\$199\"),\n      ],\n    );\n  }\n}",
           },
           {
             type: "callout",

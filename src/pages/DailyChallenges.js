@@ -19,6 +19,7 @@ import { useAuth } from "../features/auth/context/AuthContext";
 import ChallengeCompleteCelebration from "../features/learn/shared/ChallengeCompleteCelebration";
 import { useChallengeCelebration } from "../features/learn/shared/useChallengeCelebration";
 import PolyGuardPanel from "../features/polyguard/components/PolyGuardPanel";
+import { toErrorMessage } from "../lib/errorMessage";
 import "./DailyChallenges.css";
 
 export default function DailyChallenge({ theme }) {
@@ -83,7 +84,7 @@ export default function DailyChallenge({ theme }) {
       );
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || data.error || "Submission failed");
+        throw new Error(toErrorMessage(data.message || data.error, "Submission failed"));
       }
       setResultData(data);
       if (data.streak !== undefined) setStreak(data.streak);
